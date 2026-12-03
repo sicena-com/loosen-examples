@@ -62,7 +62,7 @@ HEALTH_TOKEN="$(openssl rand -hex 16)"
 {
   grep -E '^(LOOSEN_LICENCE|LOOSEND_ADMIN_KEY)=' config/prod.env
   echo "LOOSEND_ALLOWED_ORIGINS=http://localhost:$HOSTED_PORT"
-  echo "FRONT_PORT=8081"
+  echo "FRONT_ADDR=0.0.0.0:8081"
   echo "HEALTH_TOKEN=$HEALTH_TOKEN"
 } > "$TMP/release/.env"
 deploy/build.sh "$TMP/release" "$ENV_NAME"

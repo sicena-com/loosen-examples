@@ -18,7 +18,7 @@ browser --HTTPS--> david-iac proxy --> loosen shop (Go, CT 147 :8080) --/demo/ (
   `/health` (needs `X-Health-Token`, probes loosend's health, one explain call and the shop).
 * The shop (`~/dev/loosen`, `internal/web/demo.go`) proxies `/demo/` when `DEMO_UPSTREAM=http://127.0.0.1:8081` is set: no cookies or `Authorization` either way, the
   site's strict CSP is dropped for `/demo/` only (the example pages run inline scripts), and the demo stays public even while the shop is closed.
-* The front's port is `FRONT_PORT` (config/prod.env, 8081 on the CT); the Google Cloud target uses another one because 8081 is sicena.com's there (prod/docs/GCLOUD_WEB.md).
+* Where the front listens is `FRONT_ADDR` (config/prod.env, `0.0.0.0:8081` on the CT). The Google Cloud VM sets `127.0.0.1:8086`: only its front nginx and the shop reach it, and 8081 is sicena.com's there (prod/docs/GCLOUD_WEB.md). An empty address stops the front.
 * Three systemd units: `loosen-examples` (front; deployed by `prod/bin/deploy.py`), `loosen-examples-loosend` and `loosen-examples-shop` (installed by
   `remote-setup.sh`). Starting the front restarts the other two, so a deployment reloads everything; loosend's `ExecStartPost` (`start-post.sh`) loads the catalog with
   `scripts/load-catalog.sh` and the admin key, so a restart never leaves it empty (snapshots in `shared/loosend-data` are only a bonus).

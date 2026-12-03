@@ -56,6 +56,14 @@ type front struct {
 	client                 *http.Client
 }
 
+// checkAddr refuses an empty -addr, which net/http would read as «every interface, port 80» (an unset FRONT_ADDR in the unit).
+func checkAddr(addr string) error {
+	if addr == "" {
+		return errors.New("-addr is empty: where the front listens, e.g. 127.0.0.1:8081 (FRONT_ADDR in the unit)")
+	}
+	return nil
+}
+
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8081", "listen address (the only public one)")
 	root := flag.String("root", ".", "folder with the examples (index.html, examples/, assets/, vendor/, data/, config.js)")
@@ -67,6 +75,9 @@ func main() {
 	perMinute := flag.Int("rate", 120, "explain requests per minute per client IP (loosend has its own limit as well)")
 	burst := flag.Int("burst", 40, "explain burst per client IP")
 	flag.Parse()
+	if err := checkAddr(*addr); err != nil {
+		log.Fatal(err)
+	}
 
 	f, err := newFront(*root, *loosend, *shop, *catalog, *readKey, os.Getenv("HEALTH_TOKEN"), *hops, *perMinute, *burst)
 	if err != nil {
