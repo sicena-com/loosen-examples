@@ -1,6 +1,6 @@
 // Smoke test of every example with Playwright (Chromium).
 //
-//   NODE_PATH=/path/to/node_modules node test/smoke.mjs        (any node_modules folder that has `playwright` and a Chromium)
+//   node test/smoke.mjs                 after: npm ci --prefix test && (cd test && npx playwright install chromium). deploy/test.sh does it all.
 //   ./serve.sh --with-server  must be running (DETACH=1 ./serve.sh --with-server), or set BASE / SHOP / LOOSEND.
 //   The hosted demo:   BASE_URL=https://loosen.sicena.com/demo node test/smoke.mjs
 //     BASE_URL sets BASE, the shop is at $BASE_URL/shop, loosend is reached through $BASE_URL/api (loosend itself is not reachable, and

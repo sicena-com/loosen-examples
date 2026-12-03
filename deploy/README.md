@@ -22,6 +22,7 @@ browser --HTTPS--> david-iac proxy --> loosen shop (Go, CT 147 :8080) --/demo/ (
 * Three systemd units: `loosen-examples` (front; deployed by `prod/bin/deploy.py`), `loosen-examples-loosend` and `loosen-examples-shop` (installed by
   `remote-setup.sh`). Starting the front restarts the other two, so a deployment reloads everything; loosend's `ExecStartPost` (`start-post.sh`) loads the catalog with
   `scripts/load-catalog.sh` and the admin key, so a restart never leaves it empty (snapshots in `shared/loosend-data` are only a bonus).
+* `test.sh` is run before every deployment, on the commit (`../README.md`, "Tests").
 * `build.sh` compiles `front` and `shop`, downloads loosend with `scripts/fetch-loosend.sh` (checks the SHA-256 against the published `SHA256SUMS`) and generates
   `www/config.js` (licence, `LOOSEN_HOSTED`, `shop/`, `api`) from the generated `.env`.
 

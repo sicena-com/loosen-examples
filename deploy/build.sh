@@ -14,7 +14,6 @@ LICENCE="$(read_env LOOSEN_LICENCE)"
 [ -n "$LICENCE" ] || { echo "LOOSEN_LICENCE is missing in config/$ENV.env" >&2; exit 1; }
 
 echo "Build the Go programs (Linux amd64, static)"
-go vet ./...
 mkdir -p "$DEST/bin"
 for p in front shop; do CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o "$DEST/bin/$p" "./cmd/$p"; done
 
@@ -42,4 +41,5 @@ mkdir -p "$DEST/data" "$DEST/scripts"
 cp data/apartments.loosend.json "$DEST/data/"
 cp scripts/load-catalog.sh "$DEST/scripts/"
 cp -R deploy "$DEST/deploy"
+rm "$DEST/deploy/test.sh"   # the tests run before the build (prod/bin/deploy.py), not on the CT
 echo "Build done"

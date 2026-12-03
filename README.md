@@ -123,8 +123,21 @@ The pages use relative URLs, so they work at `/` here and at `/demo/` there. It 
 ## Tests
 
 ```sh
+deploy/test.sh prod      # everything; prod/bin/deploy.py runs it on the commit before every deployment
+```
+
+It checks the syntax, `gofmt`, `go vet` and `go test`, then runs `test/smoke.mjs` twice: against `./serve.sh --with-server` (on free ports,
+unlicensed) and against the release that `deploy/build.sh` builds, installed with `deploy/remote-setup.sh` in a Debian container
+(`test/ct.sh`) and tested as the hosted demo. It needs Go, Node, Python 3, Docker and Internet; Playwright is pinned in `test/package.json`.
+Not covered: the real CT (systemd units and their sandboxing, the proxy and the Loosen shop in front of it), `docker compose up`,
+`scripts/sync-widget.sh` and `scripts/gen-apartments` (it needs the private SQL dumps; only compiled and vetted).
+
+To run the smoke test alone against a running server:
+
+```sh
+npm ci --prefix test && (cd test && npx playwright install chromium)
 DETACH=1 ./serve.sh --with-server
-NODE_PATH=/path/to/node_modules node test/smoke.mjs      # a node_modules folder that contains `playwright`, with a Chromium installed
+node test/smoke.mjs
 ```
 
 `test/smoke.mjs` (Playwright, Chromium) loads every page and fails on a console error, page error or failed request; for each variant it searches something impossible,
@@ -158,7 +171,7 @@ data/                    the catalogue (json, csv, loosend items) and its README
 vendor/                  the Loosen widget (mjs and iife), React 18; SOURCE.txt, LICENSES/
 scripts/                 sync-widget.sh, run-loosend.sh, load-catalog.sh, static_server.py, gen-apartments/
 server/loosend.feed.json loosend configuration with a CSV feed (used by docker compose)
-test/smoke.mjs           the Playwright test
+test/                    smoke.mjs (the Playwright test), package.json, and the container of deploy/test.sh (Dockerfile, ct.sh)
 serve.sh, docker-compose.yml, config.example.js
 ```
 
