@@ -10,7 +10,7 @@ in `../config/prod.env` are public by design (the licence is bound to the host `
 browser --HTTPS--> david-iac proxy --> loosen shop (Go, CT 147 :8080) --/demo/ (prefix stripped, GET/HEAD, and POST explain only)--> front (127.0.0.1:8081)
                                                                                                    |-- static files  (allow-list of paths, www/)
                                                                                                    |-- /shop/        --> shop    (127.0.0.1:8124, cmd/shop)
-                                                                                                   `-- /api/v1/catalogs/apartments/explain --> loosend 1.0.0 (127.0.0.1:8130)
+                                                                                                   `-- /api/v1/catalogs/apartments/explain --> loosend (127.0.0.1:8130)
 ```
 
 * `cmd/front` is the only thing the shop talks to. It serves an allow-list of static paths (`www/` holds nothing else), proxies `/shop/`, and forwards exactly one
