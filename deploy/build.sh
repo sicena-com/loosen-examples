@@ -4,6 +4,7 @@
 # Result:  bin/{front,shop,loosend}   www/ (ONLY the public files, with a generated config.js)   data/   scripts/   deploy/
 set -euo pipefail
 DEST="${1:?destination directory}"; ENV="${2:?environment}"
+INPUT="${DEPLOY_INPUTS:?DEPLOY_INPUTS is missing: the build runs under «deploy», which downloads loosend to $DEPLOY_INPUTS/loosend}/loosend"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SRC"
 export PATH="/usr/local/go/bin:$PATH"
@@ -17,9 +18,8 @@ echo "Build the Go programs (Linux amd64, static)"
 mkdir -p "$DEST/bin"
 for p in front shop; do CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o "$DEST/bin/$p" "./cmd/$p"; done
 
-echo "Fetch loosend (SHA-256 checked against the published SHA256SUMS)"
-VERSION="$(sed -n 's/^VERSION=//p' scripts/run-loosend.sh | head -1)"
-scripts/fetch-loosend.sh "$VERSION" linux amd64 "$DEST/bin/loosend"
+echo "Install loosend (the release «deploy» downloaded; SHA-256 checked against the published SHA256SUMS)"
+scripts/fetch-loosend.sh "$(cat LOOSEND_VERSION)" linux amd64 "$DEST/bin/loosend" "$INPUT"
 
 echo "Copy the public files only"
 W="$DEST/www"; mkdir -p "$W/cmd/shop" "$W/scripts"

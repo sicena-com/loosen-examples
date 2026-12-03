@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The tests. prod/bin/deploy.py runs them on the commit, in a clean clone, before it creates the tag. By hand too:
-#   deploy/test.sh prod
+# The tests. prod/bin/deploy.py runs them on the commit, in a clean clone, before it creates the tag. By hand:
+#   deploy loosen-examples prod --tests      (deploy gives the inputs deploy/build.sh needs, in $DEPLOY_INPUTS)
 #
 # 1. Syntax, gofmt, go vet, go test.
 # 2. The local examples as the README runs them (./serve.sh --with-server, unlicensed) and test/smoke.mjs against them.
@@ -14,6 +14,7 @@ set -euo pipefail
 ENV_NAME="${1:?environment}"
 [ "$ENV_NAME" = "prod" ] || { echo "unknown environment: $ENV_NAME" >&2; exit 1; }
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+: "${DEPLOY_INPUTS:?DEPLOY_INPUTS is missing: run the tests with «deploy loosen-examples prod --tests»}"
 export PATH="/usr/local/go/bin:$PATH"
 for tool in go node npm npx python3 docker rsync openssl curl; do
   command -v "$tool" >/dev/null || { echo "$tool is missing" >&2; exit 1; }
@@ -35,6 +36,8 @@ for f in assets/*.js config.example.js; do node --check "$f"; done
 python3 -c 'compile(open("scripts/static_server.py", "rb").read(), "static_server.py", "exec")'
 unformatted="$(gofmt -l cmd scripts)"
 [ -z "$unformatted" ] || { echo "gofmt: $unformatted" >&2; exit 1; }
+grep -qF "image: ghcr.io/sicena-com/loosend:$(cat LOOSEND_VERSION)" docker-compose.yml \
+  || { echo "docker-compose.yml does not run the loosend of LOOSEND_VERSION" >&2; exit 1; }
 go vet ./...
 go test ./...
 

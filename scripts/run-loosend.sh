@@ -7,7 +7,7 @@
 # The admin key below is for this local example only; never reuse it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION=1.0.0
+VERSION="$(cat LOOSEND_VERSION)"
 IMAGE="ghcr.io/sicena-com/loosend:$VERSION"
 PORT="${LOOSEND_PORT:-8130}"
 export LOOSEND_ADMIN_KEY="${LOOSEND_ADMIN_KEY:-examples-admin-key-0000}"

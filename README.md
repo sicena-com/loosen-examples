@@ -86,7 +86,7 @@ docker compose up          # the same three servers in containers, loosend loads
 ### Server mode step by step (variant 8)
 
 ```sh
-scripts/run-loosend.sh      # the public image ghcr.io/sicena-com/loosend:1.0.0 if Docker works, else the Linux/macOS binary from
+scripts/run-loosend.sh      # the public image ghcr.io/sicena-com/loosend (version: LOOSEND_VERSION) if Docker works, else the Linux/macOS binary from
                             # https://loosen.sicena.com/downloads, whose SHA-256 is checked against SHA256SUMS before it runs
 scripts/load-catalog.sh     # curl: PUT the schema, PUT the 186 items (data/apartments.loosend.json), PUT the read key
 open http://localhost:8123/examples/server.html
@@ -115,7 +115,7 @@ For `loosend` set `LOOSEND_LICENCE` in the environment; without it the server ru
 
 ## The hosted demo
 
-<https://loosen.sicena.com/demo/> is this repository, deployed: the static pages, the shop at `/demo/shop/` and a real `loosend` 1.0.0 (SHA-256 verified) behind
+<https://loosen.sicena.com/demo/> is this repository, deployed: the static pages, the shop at `/demo/shop/` and a real `loosend` (the version in `LOOSEND_VERSION`, SHA-256 verified) behind
 `/demo/api/` (the only public route is `POST /demo/api/v1/catalogs/apartments/explain`; no admin route, no `/health` of loosend, no data directory is reachable).
 The pages use relative URLs, so they work at `/` here and at `/demo/` there. It has a production licence key for the host `loosen.sicena.com`, injected through
 `config.js` at deploy time only. How it is built and run: [`deploy/README.md`](deploy/README.md).
@@ -123,7 +123,7 @@ The pages use relative URLs, so they work at `/` here and at `/demo/` there. It 
 ## Tests
 
 ```sh
-deploy/test.sh prod      # everything; prod/bin/deploy.py runs it on the commit before every deployment
+deploy loosen-examples prod --tests      # deploy/test.sh on the pushed HEAD, as before every deployment
 ```
 
 It checks the syntax, `gofmt`, `go vet` and `go test`, then runs `test/smoke.mjs` twice: against `./serve.sh --with-server` (on free ports,
@@ -173,6 +173,7 @@ scripts/                 sync-widget.sh, run-loosend.sh, load-catalog.sh, static
 server/loosend.feed.json loosend configuration with a CSV feed (used by docker compose)
 test/                    smoke.mjs (the Playwright test), package.json, and the container of deploy/test.sh (Dockerfile, ct.sh)
 serve.sh, docker-compose.yml, config.example.js
+LOOSEND_VERSION          the loosend release used by run-loosend.sh, docker-compose.yml (checked by the tests) and the hosted demo
 ```
 
 Refresh the widget with `scripts/sync-widget.sh` (downloads the published v1 files, or `--from ~/dev/cbte2/widget/dist` for a local build; writes `vendor/SOURCE.txt` with the SHA-384 hashes; `--from DIR` copies from a local build).

@@ -23,7 +23,8 @@ browser --HTTPS--> david-iac proxy --> loosen shop (Go, CT 147 :8080) --/demo/ (
   `remote-setup.sh`). Starting the front restarts the other two, so a deployment reloads everything; loosend's `ExecStartPost` (`start-post.sh`) loads the catalog with
   `scripts/load-catalog.sh` and the admin key, so a restart never leaves it empty (snapshots in `shared/loosend-data` are only a bonus).
 * `test.sh` is run before every deployment, on the commit (`../README.md`, "Tests").
-* `build.sh` compiles `front` and `shop`, downloads loosend with `scripts/fetch-loosend.sh` (checks the SHA-256 against the published `SHA256SUMS`) and generates
+* `build.sh` runs isolated (no network): it compiles `front` and `shop`, installs loosend with `scripts/fetch-loosend.sh` from `$DEPLOY_INPUTS/loosend` (the
+  release `LOOSEND_VERSION` names, downloaded by `deploy` as `projects.json` declares; SHA-256 checked against the published `SHA256SUMS`) and generates
   `www/config.js` (licence, `LOOSEN_HOSTED`, `shop/`, `api`) from the generated `.env`.
 
 ```sh
