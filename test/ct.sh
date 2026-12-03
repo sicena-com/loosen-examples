@@ -14,4 +14,4 @@ LOOSEND_ADDR=127.0.0.1:8130 LOOSEND_TRUST_PROXY=true LOOSEND_DATA_DIR="$BASE/sha
 as_service "$BASE/current/deploy/start-post.sh"
 as_service "$BASE/current/bin/shop" -addr 127.0.0.1:8124 -root "$BASE/current/www" &
 exec setpriv --reuid=loosen-examples --regid=loosen-examples --clear-groups \
-  "$BASE/current/bin/front" -addr "0.0.0.0:$FRONT_PORT" -root "$BASE/current/www" -loosend http://127.0.0.1:8130 -shop http://127.0.0.1:8124 -hops 1
+  "$BASE/current/bin/front" -addr "$FRONT_ADDR" -root "$BASE/current/www" -loosend http://127.0.0.1:8130 -shop http://127.0.0.1:8124 -hops 1
